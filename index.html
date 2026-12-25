@@ -155,6 +155,8 @@ footer{margin-top:30px;font-size:12px;color:var(--mut)}
   <h2 id="matchups-h">This week's matchups</h2>
   <p class="sub">Closest matchups first. The tag by each name is this week's FantasyPros rank at the position. Win chance uses FantasyPros + Sleeper projections for whoever is still to play.</p>
   <div class="lvgrid" id="grid"><div class="empty">Loading the latest numbers...</div></div>
+  <h2>Kathleen's team</h2>
+  <div class="lvgrid" id="kath"></div>
   <h2 id="injuries-h">Injury watch</h2>
   <p class="sub">Anyone starting in these matchups with an injury tag, yours first. Solid edge = your player, dashed = against you.</p>
   <div class="inj" id="inj"></div>
@@ -305,6 +307,12 @@ function nowList(arr){
     .map(x=>`<span class='lnw${x.sit ? ' s-'+x.sit : ''}'>${x.sit ? sitIcon(x.sit) : "<i class='dot in'></i>"}${esc(short(x.n))} <b>${x.act.toFixed(1)}</b></span>`).join('');
 }
 
+const KATH = [["QB","13269","Fernando Mendoza","QB","LV",19.3],["RB","8138","James Cook III","RB","BUF",16.5],["RB","12527","Ashton Jeanty","RB","LV",16.5],["WR","8167","Christian Watson","WR","GB",16.8],["WR","8144","Chris Olave","WR","NO",14.8],["TE","4217","George Kittle","TE","SF",13.5],["FLEX","12490","Bhayshul Tuten","RB","JAX",16.4],["D/ST","NO","NO D/ST","DEF","NO",8.3],["K","11792","Will Reichard","K","MIN",10.1]];
+function kath(){ let a = 0, f = 0; const rows = KATH.map(([slot,p,n,pos,t,proj]) => { const g = GAMES[t], st = STATS[p]||{}, state = g ? g.state : 'pre';
+    const pts = state==='pre' ? 0 : ((pos==='DEF'||pos==='K' ? st.pts_std : st.pts_ppr) || 0);
+    a += pts; f += state==='pre' ? proj : state==='post' ? pts : Math.max(pts, proj);
+    return `<tr><td class='mtpos'>${slot}</td><td>${state==='in' ? "<i class='dot in'></i>" : ''}${esc(n)} <span class='rkc'>${esc(pos)} ${esc(t)}</span><div class='mut'>${esc(gstat(t))}</div></td><td class='mtv'>${state==='pre' ? proj.toFixed(1) : `<b>${pts.toFixed(1)}</b>`}</td></tr>`; }).join('');
+  $('#kath').innerHTML = `<div class='lv'><div class='top'><div class='nm'>Kathleen's team</div><span class='bdg ESPN'>PPR</span></div><div class='vs'><div class='side me'><div class='lab'>Points so far</div><div class='big'>${a.toFixed(1)}</div><div class='mut'>proj ${f.toFixed(1)}</div></div></div><table class='mt one'><colgroup><col class='mtpos'><col><col class='mtv'></colgroup><tr><th class='mtpos'></th><th>Player</th><th class='mtv'>Pts</th></tr>${rows}<tr class='mttot'><td></td><td>Total</td><td class='mtv'>${a.toFixed(1)}</td></tr></table><div class='fine'>Standard PPR worked out from live stats. Before kickoff a player shows his projection. Lineup as entered Fri 12/25; no opponent shown.</div></div>`; }
 function render(){
   if(!FEED) return;
   const cards = []; let W=0, Lo=0, flips=0, lead=0, trail=0;
@@ -372,6 +380,7 @@ function render(){
     <div class='fcols'><div><div class='lab'>Yours</div>${fieldRows(myLive, 'f-me')}</div><div><div class='lab'>Against you</div>${fieldRows(opLive, 'f-op')}</div></div></div>`
     : `<div class='field idle'><span class='mut'>No games on right now${next ? ' · next kickoff '+esc(kickD(next.date)) : ''}</span></div>`;
   $('#grid').innerHTML = cards.map(c=>c.h).join('') || "<div class='empty'>No matchups this week</div>";
+  try{ kath(); }catch(err){ $('#kath').innerHTML = `<div class='empty'>Could not draw Kathleen's team (${esc(err.message)}).</div>`; }
   document.querySelectorAll('#grid details.mtbox').forEach(d => d.addEventListener('toggle', () => d.open ? CLOSED.delete(d.dataset.k) : CLOSED.add(d.dataset.k)));
   document.querySelectorAll('#field details').forEach(d => { if(OPEN.has(d.dataset.k)) d.open = true;
     d.addEventListener('toggle', () => d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k)); });
