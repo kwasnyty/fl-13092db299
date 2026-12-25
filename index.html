@@ -125,6 +125,7 @@ h2{font-size:22px;margin:26px 0 10px;font-weight:800;letter-spacing:-.3px}
 footer{margin-top:30px;font-size:12px;color:var(--mut)}
 @media(max-width:620px){.fcols{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:26px}.st .k{font-size:24px}.mt .mtv{width:54px}.mt .mtpos{width:26px}}
 .ndl{display:grid;gap:8px;max-width:760px}.nd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--sh);display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center}.nd .rk{font-size:18px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}.nd .nm{font-weight:700}.nd .wh{font-size:12px;color:var(--mut);white-space:nowrap}.nd .br{grid-column:2/4;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.nd .br i{display:block;height:100%;background:var(--acc)}.nd .lg{grid-column:2/4;font-size:12px;color:var(--mut)}.nd .lg b{color:var(--ink)}.nd.ag .br i{background:var(--d)}.ndcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.ndcols h2{margin-top:6px}@media(max-width:760px){.ndcols{grid-template-columns:minmax(0,1fr)}}
+.gl{display:grid;gap:6px;margin:8px 0 22px;max-width:760px}.glr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(78px,auto);gap:2px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--mut);border-radius:10px;padding:8px 12px;cursor:pointer}.glr.good{border-left-color:var(--ok)}.glr.flip{border-left-color:var(--q)}.glr.bad{border-left-color:var(--d)}.glr .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glr .s{font-variant-numeric:tabular-nums;font-weight:800;font-size:17px;white-space:nowrap}.glr .s span{color:var(--mut);font-weight:600}.glr .m{font-size:12px;font-weight:800;text-align:right;white-space:nowrap}.glr .sub{grid-column:1/-1;font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -148,6 +149,9 @@ footer{margin-top:30px;font-size:12px;color:var(--mut)}
   <div class="ndcols"><div><h2>Who you need most</h2><div class="ndl" id="ndl"></div></div><div><h2>Root against</h2><div class="ndl" id="agl"></div></div></div>
 </section>
 <div id="v-live" hidden>
+  <h2>At a glance</h2>
+  <p class="sub">One line per league, closest first: your points, theirs, and your chance to win. Tap a line to jump to the full matchup.</p>
+  <div class="gl" id="glance"></div>
   <h2 id="games-h">NFL games</h2>
   <div class="gstrip" id="games"></div>
   <div class="legend"><span><i class="fb"></i> has the ball</span><span><span class="sit rz">RZ</span> red zone</span><span><span class="sit dfn">D</span> your defense is on the field</span><span><i class="dot in"></i> playing now</span></div>
@@ -337,15 +341,15 @@ function render(){
     const note = lg.plat==='Sleeper' ? '' : r.exact ? `<div class='fine'>${esc(lg.plat)} live score and lineups straight from the league site</div>` : `<div class='fine'>${esc(lg.plat)} score worked out from live stats${lg.plat==='ESPN' ? ', lineup as of the last ESPN pull' : ''}</div>`;
     const top = `<div class='top'><div class='nm'>${esc(lg.name)}</div>${pill}<span class='bdg ${esc(lg.plat)}'>${esc(lg.plat)}${op ? '' : ' · chopped'}</span></div>`;
     const oppName = lg.opp || 'Opponent';
-    const box = () => `<details class='mtbox' data-k='mt${esc(lg.id)}' ${CLOSED.has('mt'+lg.id) ? '' : 'open'}><summary>Full matchup</summary>${matchTable(me, op, oppName)}</details>`;
-    let html, sortKey, cls;
+    const box = () => `<details class='mtbox' data-k='mt${esc(lg.id)}' ${CLOSED.has('mt'+lg.id) ? 'open' : ''}><summary>Full matchup</summary>${matchTable(me, op, oppName)}</details>`;
+    let html, sortKey, cls, mid = '', ob = null, pf = null;
     if(op){
       const oa = sum(op,'act'), of = sum(op,'fin'), p = winProb(me, op), pct = Math.round(p*100);
       p>=0.5 ? W++ : Lo++; if(p>0.35 && p<0.65) flips++; if(ma>oa) lead++; else if(ma<oa) trail++;
       const need = of - ma, ml = sum(me,'left');
       const needTxt = isDone(me, op) ? (ma>oa ? 'Final: won' : ma<oa ? 'Final: lost' : 'Final: tied')
         : need<=0 ? `Already past their projected ${of.toFixed(1)}` : `Need <b>${need.toFixed(1)}</b> more · your guys project ${ml.toFixed(1)}`;
-      cls = tone(p); sortKey = Math.abs(p-0.5);
+      cls = tone(p); sortKey = Math.abs(p-0.5); mid = (p>=0.995 ? '>99' : p<0.005 ? '<1' : pct)+'% to win'; ob = oa; pf = of;
       const nowMe = nowList(me), nowOp = nowList(op);
       html = `${top}
         <div class='vs'><div class='side me${ma>oa ? ' lead' : ''}'><div class='lab'>You</div><div class='big'>${ma.toFixed(1)}</div><div class='mut'>proj ${mf.toFixed(1)}</div></div>
@@ -358,7 +362,7 @@ function render(){
         ${med!=null ? `<div class='fine'>League median projects ${med.toFixed(1)}, you ${mf>med ? 'beat it' : 'fall short'}</div>` : ''}${note}${box()}`;
     } else {
       const few = chop && chop.n<=4, safe = chop && (few ? chop.below>=2 : chop.below>=3), danger = chop && (few ? chop.below<1 : chop.below<=2);
-      cls = danger ? 'bad' : safe ? 'good' : 'flip'; sortKey = danger ? 0.01 : 0.6;
+      cls = danger ? 'bad' : safe ? 'good' : 'flip'; sortKey = danger ? 0.01 : 0.6; mid = chop ? '#'+chop.rk+' of '+chop.n : '';
       const nowMe = nowList(me);
       html = `${top}
         <div class='vs'><div class='side me'><div class='lab'>You</div><div class='big'>${ma.toFixed(1)}</div><div class='mut'>proj ${mf.toFixed(1)}</div></div>
@@ -369,7 +373,8 @@ function render(){
         ${nowMe ? `<div class='now'><div class='lab'>On the field now</div><div>${nowMe}</div></div>` : ''}
         <div class='left one'><div><div class='lab'>Your players left</div>${leftList(me)}</div></div>${box()}`;
     }
-    cards.push({sortKey, h:`<div class='lv ${cls}'>${html}</div>`});
+    cards.push({sortKey, h:`<div class='lv ${cls}' id='c${esc(lg.id)}'>${html}</div>`,
+      g:`<div class='glr ${cls}' data-c='c${esc(lg.id)}'><span class='n'>${nLive ? "<i class='dot in'></i>" : ''}${esc(lg.name)}</span><span class='s'>${ma.toFixed(1)}${ob!=null ? ` <span>\u2013</span> ${ob.toFixed(1)}` : ''}</span><span class='m'>${esc(mid)}</span><span class='sub'>proj ${mf.toFixed(1)}${pf!=null ? ' \u2013 '+pf.toFixed(1) : ''} \u00b7 ${me.filter(x=>x.left>0.05).length} of yours left${op ? ' \u00b7 '+op.filter(x=>x.left>0.05).length+' of theirs' : ''}</span></div>`});
   }
   cards.sort((a,b)=>a.sortKey-b.sortKey);
   const ord = {in:0, pre:1, post:2};
@@ -379,9 +384,10 @@ function render(){
   $('#field').innerHTML = anyLive ? `<div class='field'><div class='fh'><h3>On the field now</h3><span class='mut'>${myLive.size} of yours · ${opLive.size} against you · ×N = started in N leagues · PPR points</span></div>
     <div class='fcols'><div><div class='lab'>Yours</div>${fieldRows(myLive, 'f-me')}</div><div><div class='lab'>Against you</div>${fieldRows(opLive, 'f-op')}</div></div></div>`
     : `<div class='field idle'><span class='mut'>No games on right now${next ? ' · next kickoff '+esc(kickD(next.date)) : ''}</span></div>`;
+  $('#glance').innerHTML = cards.map(c=>c.g).join('');
   $('#grid').innerHTML = cards.map(c=>c.h).join('') || "<div class='empty'>No matchups this week</div>";
   try{ kath(); }catch(err){ $('#kath').innerHTML = `<div class='empty'>Could not draw Kathleen's team (${esc(err.message)}).</div>`; }
-  document.querySelectorAll('#grid details.mtbox').forEach(d => d.addEventListener('toggle', () => d.open ? CLOSED.delete(d.dataset.k) : CLOSED.add(d.dataset.k)));
+  document.querySelectorAll('#grid details.mtbox').forEach(d => d.addEventListener('toggle', () => d.open ? CLOSED.add(d.dataset.k) : CLOSED.delete(d.dataset.k)));
   document.querySelectorAll('#field details').forEach(d => { if(OPEN.has(d.dataset.k)) d.open = true;
     d.addEventListener('toggle', () => d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k)); });
   $('#sum').innerHTML = `<div class='st'><div class='k'>${W}-${Lo}</div><div class='mut'>projected record${W+Lo ? ' · ' + Math.round(100*W/(W+Lo)) + '% of leagues' : ''}</div></div>
@@ -494,6 +500,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 addEventListener('hashchange', () => view(location.hash.slice(1)));
 try{ prizes(); }catch(err){ $('#prz').innerHTML = `<div class='empty'>Could not draw prizes (${esc(err.message)}).</div>`; }
 view(location.hash.slice(1));
+$('#glance').addEventListener('click', e => { const r = e.target.closest('.glr'), c = r && document.getElementById(r.dataset.c); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); });
 addEventListener('claude:export', e => e.detail.setRows('#prz', PRZ.map(x => ({League:x.n, Platform:x.p, Status:x.st, Record:x.rec, Payouts:x.pay, 'This week %':x.odds, 'Points for':x.pf==null?'':x.pf, 'PF rank':x.rk?`${x.rk} of ${x.of}`:'', 'Most points prize':x.mp?(x.mp.won?'won ':'missed ')+money(x.mp.a):'none', Split:''}))));
 
 addEventListener('claude:export', e => {
