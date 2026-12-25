@@ -1,0 +1,25 @@
+name: Build feed
+on:
+  schedule:            # every 5 minutes in the week 16 game windows (UTC hours = 12 PM to 1 AM Eastern)
+    - cron: "*/5 0-5,17-23 25-29 12 *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: feed
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build (retry once)
+        run: python3 cloud_feed.py || (sleep 30 && python3 cloud_feed.py)
+      - name: Save
+        run: |
+          git config user.name "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add doc.json meta.json
+          git diff --cached --quiet || git commit -q -m "Feed $(date -u '+%m/%d %H:%M') UTC"
+          git push
