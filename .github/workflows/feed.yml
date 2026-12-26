@@ -1,25 +1,48 @@
 name: Build feed
+# GitHub's own timer proved unreliable (2 runs in 9 hours on 12/25), so one job loops: it rebuilds the feed
+# every 6 minutes for about 5.5 hours, then starts the next run itself. The schedule below is only a safety net.
 on:
-  schedule:            # every 5 minutes in the week 16 game windows (UTC hours = 12 PM to 1 AM Eastern)
-    - cron: "*/5 0-5,17-23 25-29 12 *"
   workflow_dispatch:
+  schedule:
+    - cron: "*/20 * 25-29 12 *"
 permissions:
   contents: write
-concurrency: feed
+  actions: write
+concurrency:
+  group: feed-loop
+  cancel-in-progress: false
 jobs:
-  build:
+  loop:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build (retry once)
-        run: python3 cloud_feed.py || (sleep 30 && python3 cloud_feed.py)
-      - name: Save
+      - name: Loop
         run: |
           git config user.name "feed-bot"
           git config user.email "feed-bot@users.noreply.github.com"
-          git add doc.json meta.json
-          git diff --cached --quiet || git commit -q -m "Feed $(date -u '+%m/%d %H:%M') UTC"
-          git push
+          end=$((SECONDS+19800))
+          while [ $SECONDS -lt $end ] && [ "$(date -u +%Y%m%d%H)" -lt 2026122906 ]; do
+            h=$((10#$(date -u +%H)))
+            if [ $h -ge 17 ] || [ $h -le 5 ]; then      # 12 PM to 1 AM Eastern
+              python3 cloud_feed.py || true
+              git add doc.json meta.json
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Feed $(date -u '+%m/%d %H:%M') UTC"
+                git pull -q --rebase || true
+                git push -q || true
+              fi
+              sleep 360
+            else
+              sleep 600
+            fi
+          done
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%Y%m%d%H)" -lt 2026122906 ]; then gh workflow run feed.yml --repo "$GITHUB_REPOSITORY"; fi
