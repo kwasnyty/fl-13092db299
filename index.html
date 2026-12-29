@@ -624,8 +624,14 @@ addEventListener('claude:export', e => {
 // Web copy (12/25/26): the phone pulls scores itself. doc.json (lineup snapshot, ECFFL + family league exact points, injuries)
 // is rebuilt by GitHub every few minutes; NFL scores, player stats and Sleeper points are pulled live every 60 seconds.
 const AB = x => x==='WSH' ? 'WAS' : x;
-const J = async u => { const r = await fetch(u, {cache:'no-store'}); if(!r.ok) throw new Error(r.status); return r.json(); };
+const J = async u => { const r = await fetch(u, {cache:'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined}); if(!r.ok) throw new Error(r.status); return r.json(); };
 let BASE = null, baseAt = 0, busy = false;
+const RULES = {};   // each Sleeper league's scoring, read once
+const slp = (st, sc) => { let p = 0; for(const k in sc) if(typeof st[k]==='number') p += st[k]*sc[k]; return Math.round(p*100)/100; };
+// Sleeper's league feed runs a minute or two behind its stats, so players in a live game are scored from the stats
+function freshen(f){ const live = new Set(); for(const e of f.events||[]) if(e.state==='in') for(const t of e.teams) live.add(t.t);
+  for(const id in f.sm||{}){ const sc = RULES[id]; if(!sc) continue;
+    for(const m of f.sm[id]) for(const p of m.starters||[]){ const pl = f.ld.players[p], st = (f.stats||{})[p]; if(pl && st && live.has(pl.t) && pl.p!=='K' && pl.p!=='DEF') m.players_points[p] = slp(st, sc); } } }
 async function tick(){
   if(busy || document.hidden) return; busy = true;
   try{
@@ -641,11 +647,13 @@ async function tick(){
       for(const x of a){ const st = x.stats; if(st && f.ld.players[x.player_id]){ const o = {}; for(const k in st) if(st[k]) o[k] = st[k]; out[x.player_id] = o; } }
       f.stats = out; }).catch(()=>{}));
     f.sm = f.sm || {};
+    for(const lg of f.ld.leagues) if(lg.plat==='Sleeper' && !RULES[lg.id]) jobs.push(J(`https://api.sleeper.app/v1/league/${lg.id}`).then(x => { RULES[lg.id] = x.scoring_settings; }).catch(()=>{}));
     for(const lg of f.ld.leagues) if(lg.plat==='Sleeper') jobs.push(J(`https://api.sleeper.app/v1/league/${lg.id}/matchups/${wk}`).then(M => {
       f.sm[lg.id] = M.filter(m => lg.kind==='chopped' || lg.median || m.roster_id===lg.rid || m.roster_id===lg.orid).map(m => {
         const st = (m.starters||[]).filter(p=>p!=='0'), pp = m.players_points||{}, o = {}; for(const p of st) o[p] = pp[p]==null ? null : pp[p];
         return {roster_id:m.roster_id, matchup_id:m.matchup_id, starters:st, players_points:o}; }); }).catch(()=>{}));
     await Promise.all(jobs);
+    freshen(f);
     f.at = new Date().toISOString();
     load(f); render();
   }catch(err){ if(!FEED) $('#grid').innerHTML = `<div class='empty'>Could not load scores yet (${esc(err && err.message || err)}). Trying again in a minute.</div>`; }
