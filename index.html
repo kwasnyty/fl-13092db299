@@ -373,7 +373,7 @@ function tonight(){
   const g = GAMES.DET || {}, live = g.state==='in', over = g.state==='post';
   const card = (key, lid, why, q) => { const [pid,n,pos,t] = TN[key], a = ptsT(lid, key), pj = (LD.proj[lid]||{})[pid]||0;
     return `<div class='tp${q ? ' q' : ''}'><div class='h'>${live ? "<i class='dot in'></i>" : ''}<b>${esc(n)}</b>${sitIcon(sit(t, pos))}<span class='v'>${g.state==='pre' ? '' : pt1(a)}</span></div><div class='f'>${esc(why)}</div><div class='f'>${esc(g.state==='pre' ? 'Projected '+pt1(pj) : statLine(pid, pos) || 'No stats yet')}</div></div>`; };
-  $('#tnw').innerHTML = `${live || over ? `<p class='sub'><b>${esc(EVENTS.filter(e => e.teams.some(x => x.t==='DET')).map(e => e.teams.map(x => x.t+' '+x.score).join(', ')).join(''))}</b> \u00b7 ${esc(gstat('DET'))}</p>` : ''}
+  $('#tnw').innerHTML = `${live || over ? `<p class='sub'><b>${esc(EVENTS.filter(e => e.teams.some(x => x.t==='DET')).map(e => e.teams.map(x => x.t+' '+x.score).join(', ')).join(''))}</b> \u00b7 ${esc(gstat('DET'))}</p>${live ? `<p class='sub'>Last play: ${esc((EVENTS.find(e => e.teams.some(x => x.t==='DET'))||{}).last||'')}</p>` : ''}` : ''}
     <h3 class='luh'>Big games</h3><div class='tn'>${card('gibbs',L9,'\ud83c\udfb1 and 9am Bourbon. Rushing TDs are best')}${card('lap',L9,'9am Bourbon and Dont Lose')}${card('nab',LDL,'Dont Lose and the family league')}</div>
     <h3 class='luh'>Quiet games</h3><div class='tn'>${card('goff',L9,'Against you in \ud83c\udfb1 and both chopped leagues',1)}${card('lik',L9,'Against you in both chopped leagues and family',1)}</div>
     <div class='scr'><b>Dream script:</b> Lions win on the ground, Gibbs scores 2 or 3, Goff barely throws except to LaPorta, and Nabers gets the Giants' catches.</div>`;
@@ -525,7 +525,7 @@ function stamp(){
   $('#wk').innerHTML = `<b>Week ${esc(FEED.week)}</b> · ${LD.leagues.length} leagues playing`;
   $('#asof').textContent = 'Updated ' + at.toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}) + (mins>=1 ? ` (${mins} min ago)` : ' (just now)');
   const live = EVENTS.some(e=>e.state==='in');
-  $('#nextup').textContent = live ? 'Refreshes every 60 seconds' : '';
+  $('#nextup').textContent = live ? 'Checks for a new play every 5 seconds' : '';
   const st = $('#stale');
   if(live && mins>40){ st.textContent = `Games are on but these numbers are ${mins} minutes old. The updater may be off or your Mac may be asleep.`; st.classList.add('on'); }
   else st.classList.remove('on');
@@ -629,7 +629,8 @@ let BASE = null, baseAt = 0, busy = false;
 const RULES = {};   // each Sleeper league's scoring, read once
 const slp = (st, sc) => { let p = 0; for(const k in sc) if(typeof st[k]==='number') p += st[k]*sc[k]; return Math.round(p*100)/100; };
 // Sleeper's league feed runs a minute or two behind its stats, so players in a live game are scored from the stats
-function freshen(f){ const live = new Set(); for(const e of f.events||[]) if(e.state==='in') for(const t of e.teams) live.add(t.t);
+const tonightGame = e => e.state==='in' || (e.state==='post' && Date.now()-new Date(e.date) < 8*3600e3);
+function freshen(f){ const live = new Set(); for(const e of f.events||[]) if(tonightGame(e)) for(const t of e.teams) live.add(t.t);
   for(const id in f.sm||{}){ const sc = RULES[id]; if(!sc) continue;
     for(const m of f.sm[id]) for(const p of m.starters||[]){ const pl = f.ld.players[p], st = (f.stats||{})[p]; if(pl && st && live.has(pl.t) && pl.p!=='K' && pl.p!=='DEF') m.players_points[p] = slp(st, sc); } } }
 async function tick(){
@@ -641,7 +642,7 @@ async function tick(){
       f.events = (sb.events||[]).map(e => { const c = e.competitions[0], st = e.status, si = c.situation || {}, id2 = {};
         for(const cp of c.competitors) id2[cp.team.id] = AB(cp.team.abbreviation);
         const teams = c.competitors.map(cp => ({t:AB(cp.team.abbreviation), score:cp.score, color:cp.team.color, home:cp.homeAway==='home', win:!!cp.winner})).sort((x,y)=>x.home-y.home);
-        return {state:st.type.state, clock:st.displayClock, period:st.period, detail:st.type.shortDetail, date:e.date, poss:id2[si.possession], rz:!!si.isRedZone,
+        return {id:e.id, state:st.type.state, clock:st.displayClock, period:st.period, detail:st.type.shortDetail, date:e.date, poss:id2[si.possession], rz:!!si.isRedZone,
           dd:si.downDistanceText||si.shortDownDistanceText||'', last:((si.lastPlay||{}).text||'').slice(0,160), teams}; }); }).catch(()=>{}));
     jobs.push(J(`https://api.sleeper.com/stats/nfl/2026/${wk}?season_type=regular`).then(a => { const out = {};
       for(const x of a){ const st = x.stats; if(st && f.ld.players[x.player_id]){ const o = {}; for(const k in st) if(st[k]) o[k] = st[k]; out[x.player_id] = o; } }
@@ -653,13 +654,46 @@ async function tick(){
         const st = (m.starters||[]).filter(p=>p!=='0'), pp = m.players_points||{}, o = {}; for(const p of st) o[p] = pp[p]==null ? null : pp[p];
         return {roster_id:m.roster_id, matchup_id:m.matchup_id, starters:st, players_points:o}; }); }).catch(()=>{}));
     await Promise.all(jobs);
-    freshen(f);
+    SLP = f.stats; LASTF = f; overlay(f); freshen(f);
     f.at = new Date().toISOString();
     load(f); render();
   }catch(err){ if(!FEED) $('#grid').innerHTML = `<div class='empty'>Could not load scores yet (${esc(err && err.message || err)}). Trying again in a minute.</div>`; }
   busy = false;
 }
-tick(); setInterval(tick, 60000);
+// ---- fast lane: ESPN's box score has a catch or carry several seconds before Sleeper does. Every 5 seconds this asks ESPN
+// if there was a new play (2 KB) and pulls the box score (25 KB) only when there was. Sleeper stays the source once it catches up.
+let SLP = {}, LASTF = null, fbusy = false; const BOX = {}, PLAY = {};
+const nk = x => String(x||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/ (jr|sr|ii|iii|iv)$/,'').replace(/ /g,'');
+const vol = s => (s.pass_att||0)+(s.rush_att||0)+Math.max(s.rec_tgt||0, s.rec||0);
+function readBox(d){ const o = {};
+  for(const t of (d.boxscore||{}).players||[]) for(const c of t.statistics||[]) for(const a of c.athletes||[]){
+    const r = o[AB(t.team.abbreviation)+'|'+nk(a.athlete.displayName)] ||= {}, v = i => Number(a.stats[i])||0;
+    if(c.name==='passing'){ const [x,y] = String(a.stats[0]).split('/').map(Number); r.pass_cmp = x||0; r.pass_att = y||0; r.pass_yd = v(1); r.pass_td = v(3); r.pass_int = v(4); }
+    else if(c.name==='rushing'){ r.rush_att = v(0); r.rush_yd = v(1); r.rush_td = v(3); }
+    else if(c.name==='receiving'){ r.rec = v(0); r.rec_yd = v(1); r.rec_td = v(3); r.rec_tgt = v(5); }
+    else if(c.name==='fumbles') r.fum_lost = v(1); }
+  return o; }
+function overlay(f){ const st = {...SLP};
+  for(const e of f.events||[]){ const b = BOX[e.id]; if(!b || !tonightGame(e)) continue; const T = new Set(e.teams.map(t => t.t));
+    for(const p in f.ld.players){ const pl = f.ld.players[p]; if(!T.has(pl.t) || pl.p==='K' || pl.p==='DEF') continue;
+      const x = b[pl.t+'|'+nk(pl.n)], old = SLP[p]||{}; if(!x || vol(x)<=vol(old)) continue;
+      const m = {...old, ...x}; if(pl.p==='TE') m.bonus_rec_te = m.rec||0;
+      m.pts_ppr = Math.round(100*(0.04*(m.pass_yd||0)+4*(m.pass_td||0)-(m.pass_int||0)+0.1*((m.rush_yd||0)+(m.rec_yd||0))+6*((m.rush_td||0)+(m.rec_td||0))+(m.rec||0)-2*(m.fum_lost||0)))/100;
+      st[p] = m; } }
+  f.stats = st; }
+async function fast(){
+  if(fbusy || busy || document.hidden || !LASTF) return; const live = (LASTF.events||[]).filter(e => e.state==='in' && e.id); if(!live.length) return; fbusy = true;
+  try{ let changed = false; const B = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
+    await Promise.all(live.map(async e => { const g = await J(B+'scoreboard/'+e.id), c = g.competitions[0], si = c.situation||{}, st = g.status || c.status, lp = si.lastPlay||{}, sig = [lp.id, lp.text, c.competitors.map(x=>x.score).join('-')].join('|');
+      const w = PLAY[e.id] ||= {sig:'', at:0}; if(sig!==w.sig){ w.sig = sig; w.at = Date.now(); changed = true; }
+      const ids = {}; for(const x of c.competitors){ const k = AB(x.team.abbreviation); ids[x.team.id] = k; const t = e.teams.find(t => t.t===k); if(t) t.score = x.score; }
+      if(st && st.type){ if(e.detail!==st.type.shortDetail) changed = true; Object.assign(e, {state:st.type.state, clock:st.displayClock, period:st.period, detail:st.type.shortDetail}); }
+      Object.assign(e, {poss:ids[si.possession], rz:!!si.isRedZone, dd:si.downDistanceText||si.shortDownDistanceText||'', last:(lp.text||'').slice(0,160)});
+      if(!BOX[e.id] || Date.now()-w.at < 25000){ const b = readBox(await J(B+'summary?event='+e.id)); if(JSON.stringify(b)!==JSON.stringify(BOX[e.id])){ BOX[e.id] = b; changed = true; } } }));
+    LASTF.at = new Date().toISOString();
+    if(!busy){ if(changed){ overlay(LASTF); freshen(LASTF); load(LASTF); render(); } else stamp(); }
+  }catch(err){} finally{ fbusy = false; } }
+tick(); setInterval(tick, 60000); setInterval(fast, 5000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) tick(); });
 }
 </script>
