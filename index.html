@@ -155,7 +155,7 @@ footer{margin-top:30px;font-size:12px;color:var(--mut)}
   <div class="tk" id="tnt"></div>
   <details class="ls"><summary>Long shots</summary><div class="tk" id="tnl"></div></details>
   <h2>Your finals</h2>
-  <p class="sub">Week 17 projections from each league's own site, best healthy lineup on both sides, as of Mon 12/28 evening. The opponent line moves with tonight's game. Win chances are estimates.</p>
+  <p class="sub">Week 17 projections from each league's own site, best healthy lineup on both sides, as of Mon 12/28 evening. The opponent line moves with tonight's game. ECFFL is scored with its real rules and season averages, because that site's projections run low. Win chances are estimates.</p>
   <div class="tk" id="tnf"></div>
   <h2>If you get through tonight</h2>
   <p class="sub">Week 17 matchups you still have to earn.</p>
@@ -413,7 +413,7 @@ function tonight(){
   const wr = rawOf('1449136'), wd = wr && isDone(mkT('1449136', wr, wr.me), mkT('1449136', wr, wr.op));
   fin({id:'1449136', n:'Working Men', st:wd ? "You're in" : 'All but in', me:129.2, s:[{n:"You're lucky Im on probation", base:80.6, left:[['gibbs',24.3]], pj:117.6, w:65},{n:'IAM MORBIUS?', base:84.44, left:[['nab',12.1]], pj:125.7, w:55}], f:wd ? '' : "You're up 40 with Likely left against the Lions kicker and defense"}, F);
   fin({id:'1929755271', n:"Northville's Finest", st:"You're in", me:129.7, s:[{n:'LL7', base:86.98, left:[['gibbs',26.5]], pj:128.1, w:50},{n:'Njigba Lives Matter', base:99.96, pj:121.1, w:60}], f:'You won by 0.94, so watch for stat corrections. Your number counts on St. Brown and Kincaid, both questionable'}, F);
-  fin({id:LEC, n:'ECFFL', st:"You're in", me:106.5, s:[{n:'MILK', fid:'0012', base:105.3, left:[['bates',6.8]], pj:116.6, w:35},{n:'East Side Aviators', fid:'0010', base:88.25, left:[['arsb',12],['lik',9]], pj:114.6, w:40}]}, F);
+  fin({id:LEC, n:'ECFFL', st:"You're in", me:148.7, s:[{n:'MILK', fid:'0012', base:105.3, left:[['bates',9.7]], pj:152.5, w:45},{n:'East Side Aviators', fid:'0010', base:88.25, left:[['arsb',20.7],['lik',18.8]], pj:151.8, w:45}]}, F);
   const kr = rawOf(LKEN); if(kr && kr.op){ const me = mkT(LKEN, kr, kr.me), op = mkT(LKEN, kr, kr.op), a = sum(me,'act'), b = sum(op,'act'), ma = sum(me,'fin')+218.1, mb = sum(op,'fin')+226.3;
     const p = cdf((ma-mb)/Math.sqrt(sum(me,'vr')+sum(op,'vr')+42*42));
     F.push(`<div class='lv ${tone(p)}'><div class='top'><div class='nm'>Kenjitsu</div><span class='stt'>Two-week final</span></div><div class='goal'>Week 16 so far: <b>${pt1(a)}</b> to <b>${pt1(b)}</b> against lukebraun</div><div class='fine'>Nothing is decided tonight. Goff, Skattebo and Reese play for lukebraun, Branch for you.</div>
