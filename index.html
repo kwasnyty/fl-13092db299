@@ -248,11 +248,14 @@ function statLine(pid, pos){ const s = STATS[pid]; if(!s) return ''; const n = k
   else if(pos==='K'){ if(s.fga) b.push(`${n('fgm')}/${n('fga')} FG`); if(s.xpm) b.push(`${n('xpm')} XP`); }
   else if(pos==='DEF'){ if(s.pts_allow!=null) b.push(`${n('pts_allow')} allowed`); if(s.sack) b.push(`${n('sack')} sacks`); const to = n('int')+n('fum_rec'); if(to) b.push(`${to} TO`); }
   return b.join(' · '); }
+// week-to-week swing as a share of his average, weeks 1-15 (12/28/26); anyone not listed uses 0.75
+const SWING = {'9221':0.37,'10859':0.59,'8131':0.68,'3163':0.43,'11632':0.58,'11565':0.44,'7547':0.43,'12481':0.66,'8148':0.58,'11539':0.39};
+const swing = pid => SWING[pid]||0.75;
 function line(pid, lid, livePts){ const pl = LD.players[pid]||{n:pid,p:'',t:''}; const proj = (LD.proj[lid]||{})[pid]||0;
   const gf = gameFrac(pl.t); const act = livePts!=null ? livePts : 0;
   const left = gf.state==='pre' ? proj : gf.state==='in' ? proj*gf.rem : 0;
   const open = gf.state==='pre' || gf.state==='in';   // vr = how far he can still swing: shrinks with the square root of time left, and overtime still counts
-  return {pid, n:pl.n, p:pl.p, t:pl.t, r:pl.r, act, left, fin: act+left, open, vr: open ? (0.75*proj)**2 * Math.max(gf.rem, 0.02) : 0, state:gf.state, sit: sit(pl.t, pl.p)}; }
+  return {pid, n:pl.n, p:pl.p, t:pl.t, r:pl.r, act, left, fin: act+left, open, vr: open ? (swing(pid)*proj)**2 * Math.max(gf.rem, 0.02) : 0, state:gf.state, sit: sit(pl.t, pl.p)}; }
 const sum = (a,k) => a.reduce((s,x)=>s+x[k],0);
 function erf(x){ const s = Math.sign(x); x = Math.abs(x); const t = 1/(1+0.3275911*x);
   return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-(x**2))); }
@@ -283,7 +286,8 @@ function load(feed){
       else { const om = M.find(m=>m.roster_id===lg.orid)||{}; r.op = om.starters ? pts(om) : lg.opp_st.map(p=>[p, null]); }
       if(lg.median) r.med = M.map(pts);
     } else { const X = (feed.ex||{})[lg.id];   // the site's own live points, where it gives them without a login
-      if(X && X.me && X.op){ r.exact = true; r.me = X.me; r.op = X.op; }
+      const fresh = a => a.map(([p, v]) => { const pl = LD.players[p]||{}, g = GAMES[pl.t]; return lg.plat==='ESPN' && g && g.state!=='pre' && Date.now()-new Date(g.date)<3e7 && STATS[p] ? [p, scoreStats(STATS[p], lg.sc, pl.p)] : [p, v]; });
+      if(X && X.me && X.op){ r.exact = true; r.me = fresh(X.me); r.op = fresh(X.op); }
       else { r.est = true; r.me = lg.my_st.map(p=>[p, null]); r.op = lg.opp_st.map(p=>[p, null]); } }
     raw.push(r);
   }
@@ -395,7 +399,7 @@ function tonight(){
   // week 17: which side of the other semifinal is on track. base = points already final, left = [player, projection]
   const semi = FEED.semi || {};
   const race = (lid, s) => { const d = s.map(o => { let act = o.base, left = 0, vr = 0, open = false; for(const [k, pj] of (o.left||[])){ const gf = gameFrac(TN[k][3]); if(gf.state!=='post') open = true;
-        if(!o.fid) act += ptsT(lid, k); left += pj*gf.rem; if(gf.state!=='post') vr += (0.75*pj)**2*Math.max(gf.rem,0.02); }
+        if(!o.fid) act += ptsT(lid, k); left += pj*gf.rem; if(gf.state!=='post') vr += (swing(TN[k][0])*pj)**2*Math.max(gf.rem,0.02); }
       if(o.fid && semi[lid] && semi[lid][o.fid]!=null) act = semi[lid][o.fid];
       return {...o, act, fin:act+left, vr, open}; });
     const sd = Math.sqrt(d[0].vr+d[1].vr), dd = d[0].fin-d[1].fin, p0 = d[0].open||d[1].open ? cdf(dd/(sd||0.1)) : dd>0 ? 1 : 0; d[0].pr = p0; d[1].pr = 1-p0; return d.sort((x,y) => y.pr-x.pr); };
