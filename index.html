@@ -154,6 +154,7 @@ footer{margin-top:30px;font-size:12px;color:var(--mut)}
   <p class="sub">The matchups tonight decides. Chances move with the game and are estimates.</p>
   <div class="tk" id="tnt"></div>
   <details class="ls"><summary>Long shots</summary><div class="tk" id="tnl"></div></details>
+  <p class="sub" id="tng"></p>
   <h2>Your finals</h2>
   <p class="sub">Week 17 projections from each league's own site, best healthy lineup on both sides, as of Mon 12/28 evening. The opponent line moves with tonight's game. ECFFL is scored with its real rules and season averages, because that site's projections run low. Win chances are estimates.</p>
   <div class="tk" id="tnf"></div>
@@ -373,20 +374,24 @@ function tonight(){
   const g = GAMES.DET || {}, live = g.state==='in', over = g.state==='post';
   const card = (key, lid, why, q) => { const [pid,n,pos,t] = TN[key], a = ptsT(lid, key), pj = (LD.proj[lid]||{})[pid]||0;
     return `<div class='tp${q ? ' q' : ''}'><div class='h'>${live ? "<i class='dot in'></i>" : ''}<b>${esc(n)}</b>${sitIcon(sit(t, pos))}<span class='v'>${g.state==='pre' ? '' : pt1(a)}</span></div><div class='f'>${esc(why)}</div><div class='f'>${esc(g.state==='pre' ? 'Projected '+pt1(pj) : statLine(pid, pos) || 'No stats yet')}</div></div>`; };
-  $('#tnw').innerHTML = `${live || over ? `<p class='sub'><b>${esc(EVENTS.filter(e => e.teams.some(x => x.t==='DET')).map(e => e.teams.map(x => x.t+' '+x.score).join(', ')).join(''))}</b> \u00b7 ${esc(gstat('DET'))}</p>${live ? `<p class='sub'>Last play: ${esc((EVENTS.find(e => e.teams.some(x => x.t==='DET'))||{}).last||'')}</p>` : ''}` : ''}
-    <h3 class='luh'>Big games</h3><div class='tn'>${card('gibbs',L9,'\ud83c\udfb1 and 9am Bourbon. Rushing TDs are best')}${card('lap',L9,'9am Bourbon and Dont Lose')}${card('nab',LDL,'Dont Lose and the family league')}</div>
-    <h3 class='luh'>Quiet games</h3><div class='tn'>${card('goff',L9,'Against you in \ud83c\udfb1 and both chopped leagues',1)}${card('lik',L9,'Against you in both chopped leagues and family',1)}</div>
-    <div class='scr'><b>Dream script:</b> Lions win on the ground, Gibbs scores 2 or 3, Goff barely throws except to LaPorta, and Nabers gets the Giants' catches.</div>`;
+  // a league under 3% (or lost) drops off the tracker, the player notes and the week 17 list, and comes back if it recovers
+  const OUT = new Set(), GONE = [], put = (to, lid, o) => { if((live || over) && (o.done ? o.p<=0.5 : o.p<0.03)){ OUT.add(lid); GONE.push(`${esc(o.n)} (${o.done ? 'lost' : 'down'} ${o.done ? 'by ' : ''}${pt1(Math.abs(o.a-o.b))})`); } else to.push(trow(o)); };
+  const LN = {[L8]:'\ud83c\udfb1', [L9]:'9am Bourbon', [LDL]:'Dont Lose', [LFAM]:'the family league'};
+  const who = (key, lids, q, tail) => { const a = lids.filter(l => !OUT.has(l)); if(!a.length) return ''; const n = a.map(l => LN[l]), t = n.length>1 ? n.slice(0,-1).join(', ')+' and '+n.slice(-1) : n[0]; return card(key, a[0], (q ? 'Against you in '+t : t[0].toUpperCase()+t.slice(1))+(tail||''), q); };
+  const drawTop = () => { $('#tnw').innerHTML = `${live || over ? `<p class='sub'><b>${esc(EVENTS.filter(e => e.teams.some(x => x.t==='DET')).map(e => e.teams.map(x => x.t+' '+x.score).join(', ')).join(''))}</b> \u00b7 ${esc(gstat('DET'))}</p>${live ? `<p class='sub'>Last play: ${esc((EVENTS.find(e => e.teams.some(x => x.t==='DET'))||{}).last||'')}</p>` : ''}` : ''}
+    <h3 class='luh'>Big games</h3><div class='tn'>${who('gibbs',[L8,L9],0,'. Rushing TDs are best')}${who('lap',[L9,LDL])}${who('nab',[LDL,LFAM])}</div>
+    <h3 class='luh'>Quiet games</h3><div class='tn'>${who('goff',[L8,L9,LDL],1)}${who('lik',[L9,LDL,LFAM],1)}</div>
+    <div class='scr'><b>Dream script:</b> Gibbs and LaPorta finish the Lions' drives, Goff doesn't throw much to anyone else, and Nabers gets the Giants' catches instead of Likely.</div>`; };
   const T = [], X = [];
   const h2h = (lid, n, goal, paths, fine, to) => { const r = rawOf(lid); if(!r || !r.op) return; const me = mkT(lid, r, r.me), op = mkT(lid, r, r.op);
-    const a = sum(me,'act'), b = sum(op,'act'); to.push(trow({n, a, b, opn:r.lg.opp||'Opponent', p:winProb(me, op), done:isDone(me, op), live, win:'Won', lose:'Lost', goal, paths:paths(a, b), fine})); };
+    const a = sum(me,'act'), b = sum(op,'act'); put(to, lid, {n, a, b, opn:r.lg.opp||'Opponent', p:winProb(me, op), done:isDone(me, op), live, win:'Won', lose:'Lost', goal, paths:paths(a, b), fine}); };
   const P = (lid, ...k) => k.reduce((s,x) => s+ptsT(lid, x), 0);
   h2h(L8, '\ud83c\udfb1', '<b>Gibbs beats Goff by more than 4.5</b>', (a,b) => { const d = P(L8,'gibbs')-P(L8,'goff'), need = b-a+d; return [[`Gibbs ${pt1(P(L8,'gibbs'))} \u2013 Goff ${pt1(P(L8,'goff'))}`, `${sg(d)}, need more than ${sg(need)}`, need>0 ? d/need : 1]]; }, 'Semifinal', T);
   const chop = (lid, n, goal, paths, bigRid, otherRid) => { const r = rawOf(lid); if(!r) return; const me = mkT(lid, r, r.me), big = teamT(lid, bigRid), oth = teamT(lid, otherRid); if(!big.length || !oth.length) return;
     const a = sum(me,'act'), b = sum(big,'act'), c = sum(oth,'act'), all = [...me,...big,...oth];
-    T.push(trow({n, a, b, opn:'BigSmo', lbl:'to survive', p:safeProb(me,[big,oth]), done:!all.some(x=>x.open), live, win:'Survived', lose:'Chopped', goal, paths:paths(a,b,c), fine:`Chopped, 3 left, lowest score goes. mirzaha has ${pt1(c)}`})); };
-  chop(L9, '9am Bourbon', '<b>Gibbs + LaPorta get 38</b>, or beat Goff + Likely by 7.2', (a,b,c) => { const m = P(L9,'gibbs','lap'), t = P(L9,'goff','lik'), tgt = c-(a-m), need = b-a+(m-t);
-    return [['Gibbs + LaPorta', `${pt1(m)} of ${pt1(tgt)}`, tgt>0 ? m/tgt : 1], [`vs Goff + Likely (${pt1(t)})`, `${sg(m-t)}, need ${sg(need)}`, need>0 ? (m-t)/need : 1]]; }, 2, 5);
+    put(T, lid, {n, a, b, opn:'BigSmo', lbl:'to survive', p:safeProb(me,[big,oth]), done:!all.some(x=>x.open), live, win:'Survived', lose:'Chopped', goal:typeof goal==='function' ? goal(a,b,c) : goal, paths:paths(a,b,c), fine:`Chopped, 3 left, lowest score goes. mirzaha has ${pt1(c)}`}); };
+  chop(L9, '9am Bourbon', (a,b,c) => { const lo = b>c ? ['mirzaha',c] : ['BigSmo',b]; return a>Math.min(b,c) ? `<b>Stay ahead of ${lo[0]}</b>` : `<b>You need ${pt1(lo[1]-a+0.05)} more</b> to pass ${lo[0]}`; }, (a,b,c) => { const m = P(L9,'gibbs','lap'), t = P(L9,'goff','lik'), tgt = c-(a-m), need = b-a+(m-t);
+    return [['Gibbs + LaPorta, to pass mirzaha', `${pt1(m)} of ${pt1(tgt)}`, tgt>0 ? m/tgt : 1], ...(b<=c ? [[`vs Goff + Likely (${pt1(t)}), to pass BigSmo`, `${sg(m-t)}, need ${sg(need)}`, need>0 ? (m-t)/need : 1]] : [])]; }, 2, 5);
   chop(LDL, 'Dont Lose', '<b>LaPorta + Nabers at least match Goff + Likely</b>', (a,b) => { const m = P(LDL,'lap','nab'), t = P(LDL,'goff','lik');
     return [[`LaPorta + Nabers ${pt1(m)} \u2013 Goff + Likely ${pt1(t)}`, sg(m-t), null], ['You vs BigSmo right now', sg(a-b), null]]; }, 1, 18);
   h2h(LFAM, 'Family league', "<b>LaPorta + Likely don't beat Nabers by 27</b>", (a,b) => { const d = P(LFAM,'lap','lik')-P(LFAM,'nab'), cush = a-b+d; return [[`LaPorta + Likely ${pt1(P(LFAM,'lap','lik'))} \u2013 Nabers ${pt1(P(LFAM,'nab'))}`, `${sg(d)}, trouble at ${sg(cush)}`, null]]; }, 'Semifinal', T);
@@ -395,7 +400,9 @@ function tonight(){
   h2h('1362542287900385280', 'Zhou Dynasty', 'St. Brown beats Skattebo by 25.7', gap, '', X);
   h2h('1386405177644298240', '\ud83c\uddee\ud83c\uddf7\ud83c\uddf5\ud83c\uddf8', 'Gibbs + Likely beat McCarthy by 52.1', gap, 'Likely helps you here but hurts you in the chopped leagues', X);
   h2h('1908181', 'GHFL', 'Nabers gets about 37', gap, '', X);
-  $('#tnl').innerHTML = X.join('');
+  $('#tnl').innerHTML = X.join(''); document.querySelector('#v-tonight details.ls').hidden = !X.length;
+  $('#tng').innerHTML = GONE.length ? `<b>Out of reach:</b> ${GONE.join(' \u00b7 ')}` : '';
+  drawTop();
   // week 17: which side of the other semifinal is on track. base = points already final, left = [player, projection]
   const semi = FEED.semi || {};
   const race = (lid, s) => { const d = s.map(o => { let act = o.base, left = 0, vr = 0, open = false; for(const [k, pj] of (o.left||[])){ const gf = gameFrac(TN[k][3]); if(gf.state!=='post') open = true;
@@ -411,7 +418,7 @@ function tonight(){
   const F = [], I = [];
   fin({id:'1392077', n:'Frosted Tips', st:"You're in", me:139.8, s:[{n:"Machiavelli's Revenge", base:88.7, left:[['gibbs',26.7],['detd',7.7]], pj:132.2, w:60},{n:'Nix is The Fix', base:106.7, pj:118.1, w:75}], f:"Nix's number leaves out Bijan Robinson, who is out right now"}, F);
   const wr = rawOf('1449136'), wd = wr && isDone(mkT('1449136', wr, wr.me), mkT('1449136', wr, wr.op));
-  fin({id:'1449136', n:'Working Men', st:wd ? "You're in" : 'All but in', me:129.2, s:[{n:"You're lucky Im on probation", base:80.6, left:[['gibbs',24.3]], pj:117.6, w:65},{n:'IAM MORBIUS?', base:84.44, left:[['nab',12.1]], pj:125.7, w:55}], f:wd ? '' : "You're up 40 with Likely left against the Lions kicker and defense"}, F);
+  fin({id:'1449136', n:'Working Men', st:wd ? "You're in" : 'All but in', me:129.2, s:[{n:"You're lucky Im on probation", base:80.6, left:[['gibbs',24.3]], pj:117.6, w:65},{n:'IAM MORBIUS?', base:84.44, left:[['nab',12.1]], pj:125.7, w:55}], f:wd ? '' : `You're up ${wr ? pt1(sum(mkT('1449136', wr, wr.me),'act')-sum(mkT('1449136', wr, wr.op),'act')) : 35} with Likely left against the Lions kicker and defense`}, F);
   fin({id:'1929755271', n:"Northville's Finest", st:"You're in", me:129.7, s:[{n:'LL7', base:86.98, left:[['gibbs',26.5]], pj:128.1, w:50},{n:'Njigba Lives Matter', base:99.96, pj:121.1, w:60}], f:'You won by 0.94, so watch for stat corrections. Your number counts on St. Brown and Kincaid, both questionable'}, F);
   fin({id:LEC, n:'ECFFL', st:"You're in", me:148.7, s:[{n:'MILK', fid:'0012', base:105.3, left:[['bates',9.7]], pj:152.5, w:45},{n:'East Side Aviators', fid:'0010', base:88.25, left:[['arsb',20.7],['lik',18.8]], pj:151.8, w:45}]}, F);
   const kr = rawOf(LKEN); if(kr && kr.op){ const me = mkT(LKEN, kr, kr.me), op = mkT(LKEN, kr, kr.op), a = sum(me,'act'), b = sum(op,'act'), ma = sum(me,'fin')+218.1, mb = sum(op,'fin')+226.3;
@@ -422,11 +429,11 @@ function tonight(){
   const stat = lid => { const r = rawOf(lid); if(!r) return ['Pending','']; const me = mkT(lid, r, r.me); let done, w; if(r.op){ const op = mkT(lid, r, r.op); done = isDone(me, op); w = sum(me,'act')>sum(op,'act'); }
     else { const M = ((FEED.sm||{})[lid]||[]).filter(m => (m.starters||[]).length), o = M.filter(m => m.roster_id!==r.lg.rid).map(m => teamT(lid, m.roster_id)); done = ![...me,...o.flat()].some(x=>x.open); w = o.some(t => sum(t,'act')<sum(me,'act')); }
     return !done ? ['Pending',' '] : w ? ["You're in",'good'] : ['Out','bad']; };
-  let s = stat(L8); fin({id:L8, n:'\ud83c\udfb1', st:s[0], c:s[1], me:160.5, s:[{n:'Mrbigshot303', base:129.8, pj:125.1, w:85},{n:'jestes', base:86.08, left:[['nab',16.3]], pj:144.7, w:65}], f:'Bijan Robinson is out on Mrbigshot303 right now. If he plays, they get better'}, I);
-  s = stat(LFAM); fin({id:LFAM, n:'Family league', st:s[0], c:s[1], me:145.1, s:[{n:"Livin' The Dream LTD", base:114.64, left:[['jamo',14.5]], pj:138.5, w:60},{n:'Haters Gonna Hate', base:104.84, left:[['arsb',15.4]], pj:131.1, w:65}]}, I);
+  let s = stat(L8); if(!OUT.has(L8)) fin({id:L8, n:'\ud83c\udfb1', st:s[0], c:s[1], me:160.5, s:[{n:'Mrbigshot303', base:129.8, pj:125.1, w:85},{n:'jestes', base:86.08, left:[['nab',16.3]], pj:144.7, w:65}], f:'Bijan Robinson is out on Mrbigshot303 right now. If he plays, they get better'}, I);
+  s = stat(LFAM); if(!OUT.has(LFAM)) fin({id:LFAM, n:'Family league', st:s[0], c:s[1], me:145.1, s:[{n:"Livin' The Dream LTD", base:114.64, left:[['jamo',14.5]], pj:138.5, w:60},{n:'Haters Gonna Hate', base:104.84, left:[['arsb',15.4]], pj:131.1, w:65}]}, I);
   const ch = (lid, n, me, a) => { const q = stat(lid); if(q[1]==='good'){ const pts = x => sum(teamT(lid, x[3]),'act'); a = [[...a].sort((x,y) => pts(y)-pts(x))[0]]; } I.push(`<div class='lv flip'><div class='top'><div class='nm'>${esc(n)}</div><span class='stt ${q[1]}'>${esc(q[0])}</span></div><div class='goal'>${q[1]==='good' ? 'Final two' : q[1]==='bad' ? 'Chopped' : 'Final two if you survive'}</div><div class='fo'><span class='hdr'>Week 17 projection: you ${pt1(me)}</span><span class='hdr'>Them</span><span class='hdr'>Your chance</span>${a.map(x => `<span class='n'>${esc(x[0])}</span><span class='r'>${pt1(x[1])}</span><span class='r'>~${x[2]}%</span>`).join('')}</div></div>`); };
-  ch(L9, '9am Bourbon', 193.3, [['mirzaha',195.0,50,5],['BigSmo',194.0,50,2]]);
-  ch(LDL, 'Dont Lose', 186.6, [['mirzaha',199.3,40,18],['BigSmo',197.3,40,1]]);
+  if(!OUT.has(L9)) ch(L9, '9am Bourbon', 193.3, [['mirzaha',195.0,50,5],['BigSmo',194.0,50,2]]);
+  if(!OUT.has(LDL)) ch(LDL, 'Dont Lose', 186.6, [['mirzaha',199.3,40,18],['BigSmo',197.3,40,1]]);
   $('#tni').innerHTML = I.join('');
 }
 function render(){
@@ -599,8 +606,8 @@ function treasurer(){
 }
 try{ treasurer(); }catch(err){ $('#trg').innerHTML = `<div class='empty'>Could not draw the treasurer view (${esc(err.message)}).</div>`; }
 addEventListener('claude:export', e => e.detail.setRows('#trg', TRS.map(x => ({League:x.n, Teams:x.teams, 'Buy-in':x.buy, Pot:x.buy*x.teams, Unpaid:Object.entries(x.owe).map(([u,v]) => (WHO[u]||u) + ' ' + v).join(', '), 'Still alive':(x.alive||[]).join(', ') || x.stat}))));
-const NEED = [["Jahmyr Gibbs", "RB", "DET", "Mon 8:15", 100, ["🇮🇷🇵🇸", "🎱", "9am Bourbon"], "", 23, 0], ["Malik Nabers", "WR", "NYG", "Mon 8:15", 32, ["Dont Lose", "Family league", "GHFL"], "", 23, 0], ["Sam LaPorta", "TE", "DET", "Mon 8:15", 30, ["Dont Lose", "9am Bourbon"], "", 15, 1], ["Amon-Ra St. Brown", "WR", "DET", "Mon 8:15", 8, ["Zhou"], "", 8, 0]];
-const AGAINST = [["Jared Goff", "QB", "DET", "Mon 8:15", 100, ["🎱", "9am Bourbon", "Dont Lose", "Kenjitsu"], "", 31, 0], ["Isaiah Likely", "TE", "NYG", "Mon 8:15", 70, ["Dont Lose", "9am Bourbon", "Family league"], "", 23, 2], ["J.J. McCarthy", "QB", "NYG", "Mon 8:15", 61, ["🇮🇷🇵🇸"], "", 8, 0], ["Cam Skattebo", "RB", "NYG", "Mon 8:15", 17, ["Zhou", "Kenjitsu"], "", 15, 1]];
+const NEED = [["Jahmyr Gibbs", "RB", "DET", "Mon 8:15", 100, ["🎱", "9am Bourbon"], "", 15, 0], ["Malik Nabers", "WR", "NYG", "Mon 8:15", 32, ["Family league"], "", 8, 0], ["Sam LaPorta", "TE", "DET", "Mon 8:15", 30, ["9am Bourbon"], "", 8, 0]];
+const AGAINST = [["Jared Goff", "QB", "DET", "Mon 8:15", 100, ["🎱", "9am Bourbon", "Kenjitsu"], "", 23, 0], ["Isaiah Likely", "TE", "NYG", "Mon 8:15", 70, ["9am Bourbon", "Family league"], "", 15, 1], ["Cam Skattebo", "RB", "NYG", "Mon 8:15", 17, ["Kenjitsu"], "", 8, 1]];
 const NLG = 13;
 const ndRow = (x,i,ag) => `<div class='nd${ag ? ' ag' : ''}'><span class='rk'>${i+1}</span><span class='nm'>${esc(x[0])} <span class='rkc'>${esc(x[1])} ${esc(x[2])}</span>${x[6] ? " <span class='chip'>Questionable</span>" : ''}</span><span class='wh'>${esc(x[3])}</span><div class='br'><i style='width:${x[4]}%'></i></div><div class='lg'><b>${x[7]}% of your leagues</b> (${x[5].length} of ${NLG}): ${esc(x[5].join(' · '))}${x[8] ? (ag ? ` · you also start him in ${x[8]}` : ` · also against you in ${x[8]}`) : ''}</div></div>`;
 try{ $('#ndl').innerHTML = NEED.map((x,i) => ndRow(x,i,0)).join(''); $('#agl').innerHTML = AGAINST.map((x,i) => ndRow(x,i,1)).join(''); }catch(err){ $('#ndl').innerHTML = `<div class='empty'>Could not draw the lists (${esc(err.message)}).</div>`; }
