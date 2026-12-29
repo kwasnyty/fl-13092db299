@@ -126,6 +126,15 @@ footer{margin-top:30px;font-size:12px;color:var(--mut)}
 @media(max-width:620px){.fcols{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:26px}.st .k{font-size:24px}.mt .mtv{width:54px}.mt .mtpos{width:26px}}
 .ndl{display:grid;gap:8px;max-width:760px}.nd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--sh);display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center}.nd .rk{font-size:18px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}.nd .nm{font-weight:700}.nd .wh{font-size:12px;color:var(--mut);white-space:nowrap}.nd .br{grid-column:2/4;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.nd .br i{display:block;height:100%;background:var(--acc)}.nd .lg{grid-column:2/4;font-size:12px;color:var(--mut)}.nd .lg b{color:var(--ink)}.nd.ag .br i{background:var(--d)}.ndcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.ndcols h2{margin-top:6px}@media(max-width:760px){.ndcols{grid-template-columns:minmax(0,1fr)}}
 .gl{display:grid;gap:6px;margin:8px 0 22px;max-width:760px}.glr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(78px,auto);gap:2px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--mut);border-radius:10px;padding:8px 12px;cursor:pointer}.glr.good{border-left-color:var(--ok)}.glr.flip{border-left-color:var(--q)}.glr.bad{border-left-color:var(--d)}.glr .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glr .s{font-variant-numeric:tabular-nums;font-weight:800;font-size:17px;white-space:nowrap}.glr .s span{color:var(--mut);font-weight:600}.glr .m{font-size:12px;font-weight:800;text-align:right;white-space:nowrap}.glr .sub{grid-column:1/-1;font-size:12px;color:var(--mut)}
+.tn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:0 0 6px}
+.tp{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:10px 12px;box-shadow:var(--sh)}.tp.q{border-left-color:var(--d)}
+.tp .h{display:flex;align-items:center;gap:6px}.tp .h b{font-size:16px}.tp .h .v{margin-left:auto;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.tp .f{font-size:13px;color:var(--mut)}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.tk .lv .top{flex-wrap:wrap}.tk .goal{font-size:15px;margin:8px 0 6px}.tk .pth{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin:6px 0}.tk .pth b{font-variant-numeric:tabular-nums;white-space:nowrap}.tk .pth .bar{grid-column:1/-1;background:var(--line)}
+.stt{font-size:12px;font-weight:800;border-radius:20px;padding:2px 10px;white-space:nowrap;background:color-mix(in srgb,var(--q) 20%,transparent)}.stt.good{background:color-mix(in srgb,var(--ok) 20%,transparent)}.stt.bad{background:color-mix(in srgb,var(--d) 18%,transparent)}
+.fo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;font-size:14px;align-items:baseline;margin-top:8px}.fo .n{overflow-wrap:anywhere}.fo .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.fo .hdr{font-size:12px;color:var(--mut);font-weight:600}.fo .on{font-weight:800}
+.scr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0 0;font-size:15px}
+#v-tonight details.ls{margin-top:14px}#v-tonight details.ls summary{cursor:pointer;color:var(--acc);font-weight:700;min-height:40px;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -136,8 +145,23 @@ footer{margin-top:30px;font-size:12px;color:var(--mut)}
   <div class="sum" id="sum"></div>
 </div></header>
 <main class="wrap">
-  <nav class="tabs" aria-label="Views"><button type="button" data-v="lineups" aria-selected="true">Lineups</button><button type="button" data-v="need" aria-selected="false">Need most</button><button type="button" data-v="live" aria-selected="false">Live</button></nav>
-<section id="v-lineups">
+  <nav class="tabs" aria-label="Views"><button type="button" data-v="tonight" aria-selected="true">Tonight</button><button type="button" data-v="lineups" aria-selected="false">Lineups</button><button type="button" data-v="need" aria-selected="false">Need most</button><button type="button" data-v="live" aria-selected="false">Live</button></nav>
+<section id="v-tonight" hidden>
+  <h2>What you want tonight</h2>
+  <p class="sub">Giants at Lions, Mon 8:15 PM. The only game left in week 16.</p>
+  <div id="tnw"><div class="empty">Loading the latest numbers...</div></div>
+  <h2>Target tracker</h2>
+  <p class="sub">The matchups tonight decides. Chances move with the game and are estimates.</p>
+  <div class="tk" id="tnt"></div>
+  <details class="ls"><summary>Long shots</summary><div class="tk" id="tnl"></div></details>
+  <h2>Your finals</h2>
+  <p class="sub">Week 17 projections from each league's own site, best healthy lineup on both sides, as of Mon 12/28 evening. The opponent line moves with tonight's game. Win chances are estimates.</p>
+  <div class="tk" id="tnf"></div>
+  <h2>If you get through tonight</h2>
+  <p class="sub">Week 17 matchups you still have to earn.</p>
+  <div class="tk" id="tni"></div>
+</section>
+<section id="v-lineups" hidden>
   <h2>Week 16 lineups</h2>
   <p class="sub">Picked on this week's ranks only, most money first. Tags are FantasyPros weekly ranks as of Wed 12/23. Green means a change from what was set Wednesday morning. Thursday and Friday players sit in fixed spots so FLEX stays open.</p>
   <h3 class="luh">Pickups still worth making</h3>
@@ -145,7 +169,7 @@ footer{margin-top:30px;font-size:12px;color:var(--mut)}
   <div class="pzg" id="lug"></div>
 </section>
 <section id="v-need" hidden>
-  <p class="sub">Starters only, ranked by how much rides on them this week: the prize in each league, weighted toward the close matchups and the ones you trail in, times projected points. A player you both start and face is netted, so he shows on one list only. Rebuilt Sun 12/27 at 8:20 AM with the scores so far; only players who have not played yet are listed. Kickers and defenses are left out.</p>
+  <p class="sub">Starters only, ranked by how much rides on them this week: the prize in each league, weighted toward the close matchups and the ones you trail in, times projected points. A player you both start and face is netted, so he shows on one list only. Rebuilt Mon 12/28 evening, so only tonight's Giants and Lions players are left. Kickers and defenses are left out.</p>
   <div class="ndcols"><div><h2>Who you need most</h2><div class="ndl" id="ndl"></div></div><div><h2>Root against</h2><div class="ndl" id="agl"></div></div></div>
 </section>
 <div id="v-live" hidden>
@@ -317,6 +341,90 @@ function kath(){ let a = 0, f = 0; const rows = KATH.map(([slot,p,n,pos,t,proj])
     a += pts; f += state==='pre' ? proj : state==='post' ? pts : Math.max(pts, proj);
     return `<tr><td class='mtpos'>${slot}</td><td>${state==='in' ? "<i class='dot in'></i>" : ''}${esc(n)} <span class='rkc'>${esc(pos)} ${esc(t)}</span><div class='mut'>${esc(gstat(t))}</div></td><td class='mtv'>${state==='pre' ? proj.toFixed(1) : `<b>${pts.toFixed(1)}</b>`}</td></tr>`; }).join('');
   $('#kath').innerHTML = `<div class='lv'><div class='top'><div class='nm'>Kathleen's team</div><span class='bdg ESPN'>PPR</span></div><div class='vs'><div class='side me'><div class='lab'>Points so far</div><div class='big'>${a.toFixed(1)}</div><div class='mut'>proj ${f.toFixed(1)}</div></div></div><table class='mt one'><colgroup><col class='mtpos'><col><col class='mtv'></colgroup><tr><th class='mtpos'></th><th>Player</th><th class='mtv'>Pts</th></tr>${rows}<tr class='mttot'><td></td><td>Total</td><td class='mtv'>${a.toFixed(1)}</td></tr></table><div class='fine'>Standard PPR worked out from live stats. Before kickoff a player shows his projection. Lineup as entered Fri 12/25; no opponent shown.</div></div>`; }
+// ---- Tonight tab (Mon 12/28/26): what to root for, live targets, week 17 finals. Rebuild these lists by hand for another night.
+const TN = {gibbs:['9221','Jahmyr Gibbs','RB','DET'], lap:['10859','Sam LaPorta','TE','DET'], nab:['11632','Malik Nabers','WR','NYG'], goff:['3163','Jared Goff','QB','DET'], lik:['8131','Isaiah Likely','TE','NYG'],
+  arsb:['7547','Amon-Ra St. Brown','WR','DET'], jamo:['8148','Jameson Williams','WR','DET'], bates:['11539','Jake Bates','K','DET'], detd:['DET','Lions D','DEF','DET']};
+const L9 = '1416484411431571456', LDL = '1399787924060446720', L8 = '1403207565063565312', LFAM = '1028390992', LKEN = '1389389748744753152', LEC = '66453';
+const rawOf = lid => RAW.find(r => String(r.lg.id)===lid);
+const mkT = (lid, r, arr) => arr.map(([p, v]) => line(p, lid, r.est ? (STATS[p] ? scoreStats(STATS[p], r.lg.sc, (LD.players[p]||{}).p) : null) : v));
+const teamT = (lid, rid) => { const m = ((FEED.sm||{})[lid]||[]).find(m => m.roster_id===rid); return m ? mkT(lid, rawOf(lid), m.starters.map(p => [p, (m.players_points||{})[p]])) : []; };
+function ptsT(lid, key){ const [pid,,pos] = TN[key], r = rawOf(lid); if(!r) return 0;
+  for(const arr of [r.me, r.op, ...(r.chop||[]), ...(r.med||[])]) for(const [p, v] of (arr||[])) if(p===pid && v!=null && !r.est) return v;
+  return r.lg.sc && STATS[pid] ? scoreStats(STATS[pid], r.lg.sc, pos) : 0; }
+const pt1 = x => (Math.round(x*10)/10).toFixed(1), sg = x => (x>0 ? '+' : x<0 ? '\u2212' : '')+pt1(Math.abs(x));
+const pctT = p => p>=0.995 ? '>99%' : p<0.005 ? '<1%' : Math.round(p*100)+'%';
+const cdf = z => 0.5*(1+erf(z/Math.SQRT2));
+const mv = a => [sum(a,'fin'), Math.sqrt(sum(a,'vr'))];
+// chance my team is not the lowest of the teams left
+function safeProb(me, others){ const [m, s] = mv(me), O = others.map(mv); const lose = x => O.reduce((p,[om,os]) => p*(os<0.05 ? (om>x ? 1 : 0) : 1-cdf((x-om)/os)), 1);
+  if(s<0.05) return 1-lose(m);
+  let a = 0, w = 0; for(let i=-60;i<=60;i++){ const z = i/15, d = Math.exp(-z*z/2); a += d*lose(m+z*s); w += d; } return 1-a/w; }
+function trow(o){ const c = tone(o.p);
+  const st = o.done ? (o.p>0.5 ? o.win : o.lose) : o.live ? (o.p>=0.65 ? 'On track' : o.p>=0.35 ? 'Toss-up' : 'Behind') : 'Not started';
+  return `<div class='lv ${c}'><div class='top'><div class='nm'>${esc(o.n)}</div><span class='stt ${o.done || o.live ? c : ''}'>${st}</span></div>
+    <div class='vs'><div class='side me'><div class='lab'>You</div><div class='big'>${pt1(o.a)}</div></div><div class='wp'><div class='pct'>${o.done ? (o.p>0.5 ? '\u2713' : '\u2715') : esc(pctT(o.p))}</div><div class='mut'>${o.done ? 'final' : esc(o.lbl||'to win')}</div></div><div class='side op'><div class='lab'>${esc(o.opn)}</div><div class='big'>${pt1(o.b)}</div></div></div>
+    <div class='goal'>${o.goal}</div>${o.paths.map(x => `<div class='pth'><span>${esc(x[0])}</span><b>${esc(x[1])}</b>${x[2]!=null ? `<div class='bar'><span style='width:${Math.max(0,Math.min(100,Math.round(x[2]*100)))}%'></span></div>` : ''}</div>`).join('')}${o.fine ? `<div class='fine'>${o.fine}</div>` : ''}</div>`; }
+function tonight(){
+  if(!FEED || !RAW.length) return;
+  const g = GAMES.DET || {}, live = g.state==='in', over = g.state==='post';
+  const card = (key, lid, why, q) => { const [pid,n,pos,t] = TN[key], a = ptsT(lid, key), pj = (LD.proj[lid]||{})[pid]||0;
+    return `<div class='tp${q ? ' q' : ''}'><div class='h'>${live ? "<i class='dot in'></i>" : ''}<b>${esc(n)}</b>${sitIcon(sit(t, pos))}<span class='v'>${g.state==='pre' ? '' : pt1(a)}</span></div><div class='f'>${esc(why)}</div><div class='f'>${esc(g.state==='pre' ? 'Projected '+pt1(pj) : statLine(pid, pos) || 'No stats yet')}</div></div>`; };
+  $('#tnw').innerHTML = `${live || over ? `<p class='sub'><b>${esc(EVENTS.filter(e => e.teams.some(x => x.t==='DET')).map(e => e.teams.map(x => x.t+' '+x.score).join(', ')).join(''))}</b> \u00b7 ${esc(gstat('DET'))}</p>` : ''}
+    <h3 class='luh'>Big games</h3><div class='tn'>${card('gibbs',L9,'\ud83c\udfb1 and 9am Bourbon. Rushing TDs are best')}${card('lap',L9,'9am Bourbon and Dont Lose')}${card('nab',LDL,'Dont Lose and the family league')}</div>
+    <h3 class='luh'>Quiet games</h3><div class='tn'>${card('goff',L9,'Against you in \ud83c\udfb1 and both chopped leagues',1)}${card('lik',L9,'Against you in both chopped leagues and family',1)}</div>
+    <div class='scr'><b>Dream script:</b> Lions win on the ground, Gibbs scores 2 or 3, Goff barely throws except to LaPorta, and Nabers gets the Giants' catches.</div>`;
+  const T = [], X = [];
+  const h2h = (lid, n, goal, paths, fine, to) => { const r = rawOf(lid); if(!r || !r.op) return; const me = mkT(lid, r, r.me), op = mkT(lid, r, r.op);
+    const a = sum(me,'act'), b = sum(op,'act'); to.push(trow({n, a, b, opn:r.lg.opp||'Opponent', p:winProb(me, op), done:isDone(me, op), live, win:'Won', lose:'Lost', goal, paths:paths(a, b), fine})); };
+  const P = (lid, ...k) => k.reduce((s,x) => s+ptsT(lid, x), 0);
+  h2h(L8, '\ud83c\udfb1', '<b>Gibbs beats Goff by more than 4.5</b>', (a,b) => { const d = P(L8,'gibbs')-P(L8,'goff'), need = b-a+d; return [[`Gibbs ${pt1(P(L8,'gibbs'))} \u2013 Goff ${pt1(P(L8,'goff'))}`, `${sg(d)}, need more than ${sg(need)}`, need>0 ? d/need : 1]]; }, 'Semifinal', T);
+  const chop = (lid, n, goal, paths, bigRid, otherRid) => { const r = rawOf(lid); if(!r) return; const me = mkT(lid, r, r.me), big = teamT(lid, bigRid), oth = teamT(lid, otherRid); if(!big.length || !oth.length) return;
+    const a = sum(me,'act'), b = sum(big,'act'), c = sum(oth,'act'), all = [...me,...big,...oth];
+    T.push(trow({n, a, b, opn:'BigSmo', lbl:'to survive', p:safeProb(me,[big,oth]), done:!all.some(x=>x.open), live, win:'Survived', lose:'Chopped', goal, paths:paths(a,b,c), fine:`Chopped, 3 left, lowest score goes. mirzaha has ${pt1(c)}`})); };
+  chop(L9, '9am Bourbon', '<b>Gibbs + LaPorta get 38</b>, or beat Goff + Likely by 7.2', (a,b,c) => { const m = P(L9,'gibbs','lap'), t = P(L9,'goff','lik'), tgt = c-(a-m), need = b-a+(m-t);
+    return [['Gibbs + LaPorta', `${pt1(m)} of ${pt1(tgt)}`, tgt>0 ? m/tgt : 1], [`vs Goff + Likely (${pt1(t)})`, `${sg(m-t)}, need ${sg(need)}`, need>0 ? (m-t)/need : 1]]; }, 2, 5);
+  chop(LDL, 'Dont Lose', '<b>LaPorta + Nabers at least match Goff + Likely</b>', (a,b) => { const m = P(LDL,'lap','nab'), t = P(LDL,'goff','lik');
+    return [[`LaPorta + Nabers ${pt1(m)} \u2013 Goff + Likely ${pt1(t)}`, sg(m-t), null], ['You vs BigSmo right now', sg(a-b), null]]; }, 1, 18);
+  h2h(LFAM, 'Family league', "<b>LaPorta + Likely don't beat Nabers by 27</b>", (a,b) => { const d = P(LFAM,'lap','lik')-P(LFAM,'nab'), cush = a-b+d; return [[`LaPorta + Likely ${pt1(P(LFAM,'lap','lik'))} \u2013 Nabers ${pt1(P(LFAM,'nab'))}`, `${sg(d)}, trouble at ${sg(cush)}`, null]]; }, 'Semifinal', T);
+  $('#tnt').innerHTML = T.join('') || "<div class='empty'>Waiting for scores</div>";
+  const gap = (a,b) => [['You right now', sg(a-b), null]];
+  h2h('1362542287900385280', 'Zhou Dynasty', 'St. Brown beats Skattebo by 25.7', gap, '', X);
+  h2h('1386405177644298240', '\ud83c\uddee\ud83c\uddf7\ud83c\uddf5\ud83c\uddf8', 'Gibbs + Likely beat McCarthy by 52.1', gap, 'Likely helps you here but hurts you in the chopped leagues', X);
+  h2h('1908181', 'GHFL', 'Nabers gets about 37', gap, '', X);
+  $('#tnl').innerHTML = X.join('');
+  // week 17: which side of the other semifinal is on track. base = points already final, left = [player, projection]
+  const semi = FEED.semi || {};
+  const race = (lid, s) => { const d = s.map(o => { let act = o.base, left = 0, vr = 0, open = false; for(const [k, pj] of (o.left||[])){ const gf = gameFrac(TN[k][3]); if(gf.state!=='post') open = true;
+        if(!o.fid) act += ptsT(lid, k); left += pj*gf.rem; if(gf.state!=='post') vr += (0.75*pj)**2*Math.max(gf.rem,0.02); }
+      if(o.fid && semi[lid] && semi[lid][o.fid]!=null) act = semi[lid][o.fid];
+      return {...o, act, fin:act+left, vr, open}; });
+    const sd = Math.sqrt(d[0].vr+d[1].vr), dd = d[0].fin-d[1].fin, p0 = d[0].open||d[1].open ? cdf(dd/(sd||0.1)) : dd>0 ? 1 : 0; d[0].pr = p0; d[1].pr = 1-p0; return d.sort((x,y) => y.pr-x.pr); };
+  const fin = (o, to) => { const d = race(o.id, o.s), set = !d[0].open && !d[1].open;
+    to.push(`<div class='lv ${tone(d[0].w/100)}'><div class='top'><div class='nm'>${esc(o.n)}</div><span class='stt ${o.c||'good'}'>${esc(o.st)}</span></div>
+      <div class='goal'>${set ? 'You face' : 'On track to face'} <b>${esc(d[0].n)}</b>${set ? '' : ` (${esc(pctT(d[0].pr))})`}</div>
+      <div class='fine'>Their semifinal: ${d.map(x => `${esc(x.n)} ${pt1(x.act)}${x.left && x.open ? ` (${esc(x.left.map(k => ({arsb:'St. Brown',detd:'Lions D'})[k[0]] || TN[k[0]][1].split(' ').slice(-1)[0]).join(', '))} left)` : ''}`).join(' vs ')}</div>
+      <div class='fo'><span class='hdr'>Week 17 projection: you ${pt1(o.me)}</span><span class='hdr'>Them</span><span class='hdr'>Your chance</span>${(set ? [d[0]] : d).map((x,i) => `<span class='n${i ? '' : ' on'}'>${esc(x.n)}</span><span class='r'>${pt1(x.pj)}</span><span class='r'>~${x.w}%</span>`).join('')}</div>${o.f ? `<div class='fine'>${esc(o.f)}</div>` : ''}</div>`); };
+  const F = [], I = [];
+  fin({id:'1392077', n:'Frosted Tips', st:"You're in", me:139.8, s:[{n:"Machiavelli's Revenge", base:88.7, left:[['gibbs',26.7],['detd',7.7]], pj:132.2, w:60},{n:'Nix is The Fix', base:106.7, pj:118.1, w:75}], f:"Nix's number leaves out Bijan Robinson, who is out right now"}, F);
+  const wr = rawOf('1449136'), wd = wr && isDone(mkT('1449136', wr, wr.me), mkT('1449136', wr, wr.op));
+  fin({id:'1449136', n:'Working Men', st:wd ? "You're in" : 'All but in', me:129.2, s:[{n:"You're lucky Im on probation", base:80.6, left:[['gibbs',24.3]], pj:117.6, w:65},{n:'IAM MORBIUS?', base:84.44, left:[['nab',12.1]], pj:125.7, w:55}], f:wd ? '' : "You're up 40 with Likely left against the Lions kicker and defense"}, F);
+  fin({id:'1929755271', n:"Northville's Finest", st:"You're in", me:129.7, s:[{n:'LL7', base:86.98, left:[['gibbs',26.5]], pj:128.1, w:50},{n:'Njigba Lives Matter', base:99.96, pj:121.1, w:60}], f:'You won by 0.94, so watch for stat corrections. Your number counts on St. Brown and Kincaid, both questionable'}, F);
+  fin({id:LEC, n:'ECFFL', st:"You're in", me:106.5, s:[{n:'MILK', fid:'0012', base:105.3, left:[['bates',6.8]], pj:116.6, w:35},{n:'East Side Aviators', fid:'0010', base:88.25, left:[['arsb',12],['lik',9]], pj:114.6, w:40}]}, F);
+  const kr = rawOf(LKEN); if(kr && kr.op){ const me = mkT(LKEN, kr, kr.me), op = mkT(LKEN, kr, kr.op), a = sum(me,'act'), b = sum(op,'act'), ma = sum(me,'fin')+218.1, mb = sum(op,'fin')+226.3;
+    const p = cdf((ma-mb)/Math.sqrt(sum(me,'vr')+sum(op,'vr')+42*42));
+    F.push(`<div class='lv ${tone(p)}'><div class='top'><div class='nm'>Kenjitsu</div><span class='stt'>Two-week final</span></div><div class='goal'>Week 16 so far: <b>${pt1(a)}</b> to <b>${pt1(b)}</b> against lukebraun</div><div class='fine'>Nothing is decided tonight. Goff, Skattebo and Reese play for lukebraun, Branch for you.</div>
+      <div class='fo'><span class='hdr'>Two-week total: you ${pt1(ma)}</span><span class='hdr'>Them</span><span class='hdr'>Your chance</span><span class='n on'>lukebraun</span><span class='r'>${pt1(mb)}</span><span class='r'>~${Math.round(p*20)*5}%</span></div></div>`); }
+  $('#tnf').innerHTML = F.join('');
+  const stat = lid => { const r = rawOf(lid); if(!r) return ['Pending','']; const me = mkT(lid, r, r.me); let done, w; if(r.op){ const op = mkT(lid, r, r.op); done = isDone(me, op); w = sum(me,'act')>sum(op,'act'); }
+    else { const M = ((FEED.sm||{})[lid]||[]).filter(m => (m.starters||[]).length), o = M.filter(m => m.roster_id!==r.lg.rid).map(m => teamT(lid, m.roster_id)); done = ![...me,...o.flat()].some(x=>x.open); w = o.some(t => sum(t,'act')<sum(me,'act')); }
+    return !done ? ['Pending',' '] : w ? ["You're in",'good'] : ['Out','bad']; };
+  let s = stat(L8); fin({id:L8, n:'\ud83c\udfb1', st:s[0], c:s[1], me:160.5, s:[{n:'Mrbigshot303', base:129.8, pj:125.1, w:85},{n:'jestes', base:86.08, left:[['nab',16.3]], pj:144.7, w:65}], f:'Bijan Robinson is out on Mrbigshot303 right now. If he plays, they get better'}, I);
+  s = stat(LFAM); fin({id:LFAM, n:'Family league', st:s[0], c:s[1], me:145.1, s:[{n:"Livin' The Dream LTD", base:114.64, left:[['jamo',14.5]], pj:138.5, w:60},{n:'Haters Gonna Hate', base:104.84, left:[['arsb',15.4]], pj:131.1, w:65}]}, I);
+  const ch = (lid, n, me, a) => { const q = stat(lid); if(q[1]==='good'){ const pts = x => sum(teamT(lid, x[3]),'act'); a = [[...a].sort((x,y) => pts(y)-pts(x))[0]]; } I.push(`<div class='lv flip'><div class='top'><div class='nm'>${esc(n)}</div><span class='stt ${q[1]}'>${esc(q[0])}</span></div><div class='goal'>${q[1]==='good' ? 'Final two' : q[1]==='bad' ? 'Chopped' : 'Final two if you survive'}</div><div class='fo'><span class='hdr'>Week 17 projection: you ${pt1(me)}</span><span class='hdr'>Them</span><span class='hdr'>Your chance</span>${a.map(x => `<span class='n'>${esc(x[0])}</span><span class='r'>${pt1(x[1])}</span><span class='r'>~${x[2]}%</span>`).join('')}</div></div>`); };
+  ch(L9, '9am Bourbon', 193.3, [['mirzaha',195.0,50,5],['BigSmo',194.0,50,2]]);
+  ch(LDL, 'Dont Lose', 186.6, [['mirzaha',199.3,40,18],['BigSmo',197.3,40,1]]);
+  $('#tni').innerHTML = I.join('');
+}
 function render(){
   if(!FEED) return;
   const cards = []; let W=0, Lo=0, flips=0, lead=0, trail=0;
@@ -386,6 +494,7 @@ function render(){
     : `<div class='field idle'><span class='mut'>No games on right now${next ? ' · next kickoff '+esc(kickD(next.date)) : ''}</span></div>`;
   $('#glance').innerHTML = cards.map(c=>c.g).join('');
   $('#grid').innerHTML = cards.map(c=>c.h).join('') || "<div class='empty'>No matchups this week</div>";
+  try{ tonight(); }catch(err){ $('#tnw').innerHTML = `<div class='empty'>Could not draw the Tonight tab (${esc(err.message)}).</div>`; }
   try{ kath(); }catch(err){ $('#kath').innerHTML = `<div class='empty'>Could not draw Kathleen's team (${esc(err.message)}).</div>`; }
   document.querySelectorAll('#grid details.mtbox').forEach(d => d.addEventListener('toggle', () => d.open ? CLOSED.add(d.dataset.k) : CLOSED.delete(d.dataset.k)));
   document.querySelectorAll('#field details').forEach(d => { if(OPEN.has(d.dataset.k)) d.open = true;
@@ -412,7 +521,7 @@ function stamp(){
   $('#wk').innerHTML = `<b>Week ${esc(FEED.week)}</b> · ${LD.leagues.length} leagues playing`;
   $('#asof').textContent = 'Updated ' + at.toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}) + (mins>=1 ? ` (${mins} min ago)` : ' (just now)');
   const live = EVENTS.some(e=>e.state==='in');
-  $('#nextup').textContent = live ? 'Next update in about 15 minutes' : '';
+  $('#nextup').textContent = live ? 'Refreshes every 60 seconds' : '';
   const st = $('#stale');
   if(live && mins>40){ st.textContent = `Games are on but these numbers are ${mins} minutes old. The updater may be off or your Mac may be asleep.`; st.classList.add('on'); }
   else st.classList.remove('on');
@@ -486,14 +595,14 @@ function treasurer(){
 }
 try{ treasurer(); }catch(err){ $('#trg').innerHTML = `<div class='empty'>Could not draw the treasurer view (${esc(err.message)}).</div>`; }
 addEventListener('claude:export', e => e.detail.setRows('#trg', TRS.map(x => ({League:x.n, Teams:x.teams, 'Buy-in':x.buy, Pot:x.buy*x.teams, Unpaid:Object.entries(x.owe).map(([u,v]) => (WHO[u]||u) + ' ' + v).join(', '), 'Still alive':(x.alive||[]).join(', ') || x.stat}))));
-const NEED = [["Jahmyr Gibbs","RB","DET","Mon 8:15",100,["🇮🇷🇵🇸","9am Bourbon","🎱"],"",23,0],["Malik Nabers","WR","NYG","Mon 8:15",90,["GHFL","ECFFL","Dont Lose","Family league"],"",31,0],["Chris Olave","WR","NO","Sun 1:00",88,["Zhou","Dont Lose","9am Bourbon","Kenjitsu"],"",31,0],["Dak Prescott","QB","DAL","Sun 8:20",64,["Sigma Chi","Dont Lose"],"",15,0],["Brock Bowers","TE","LV","Sun 4:05",50,["9am Bourbon","ECFFL"],"",15,0],["Parker Washington","WR","JAX","Sun 8:20",49,["GHFL","Working Men","Family league"],"",23,1],["Tommy Tremble","TE","CAR","Sun 1:00",41,["GHFL","Northville's Finest","Kenjitsu"],"",23,0],["Ashton Jeanty","RB","LV","Sun 4:05",41,["GHFL","Frosted Tips"],"",15,2],["Ladd McConkey","WR","LAC","Sun 1:00",31,["🇮🇷🇵🇸"],"",8,0],["Kyle Pitts Sr.","TE","ATL","Sun 1:00",31,["Zhou"],"",8,0],["Sam LaPorta","TE","DET","Mon 8:15",30,["Dont Lose","9am Bourbon"],"",15,1],["Jaylen Warren","RB","PIT","Sun 1:00",29,["Zhou"],"",8,2],["Rico Dowdle","RB","PIT","Sun 1:00",28,["Zhou"],"",8,0],["Rhamondre Stevenson","RB","NE","Sun 1:00",27,["Sigma Chi"],"Q",8,0],["Amon-Ra St. Brown","WR","DET","Mon 8:15",26,["Zhou"],"Q",8,1],["Keenan Allen","WR","SF","Sun 4:25",24,["🇮🇷🇵🇸"],"",8,0],["Isaiah Likely","TE","NYG","Mon 8:15",24,["🇮🇷🇵🇸","Working Men"],"",15,2],["Bhayshul Tuten","RB","JAX","Sun 8:20",23,["Dont Lose","Northville's Finest","🎱","Kenjitsu"],"",31,1],["Reggie Virgil","WR","ARI","Sun 1:00",23,["Zhou"],"",8,1],["Juwan Johnson","TE","NO","Sun 1:00",21,["Sigma Chi","Kenjitsu"],"",15,0]];
-const AGAINST = [["Chuba Hubbard","RB","CAR","Sun 1:00",100,["Zhou","🇮🇷🇵🇸","Dont Lose","Frosted Tips","Kenjitsu"],"",38,0],["Tetairoa McMillan","WR","CAR","Sun 1:00",64,["Zhou","Sigma Chi","Working Men","🎱"],"",31,0],["Tony Pollard","RB","TEN","Sun 4:05",40,["Sigma Chi","9am Bourbon"],"",15,0],["Patrick Mahomes","QB","KC","Sun 4:25",36,["Zhou"],"",8,0],["George Pickens","WR","DAL","Sun 8:20",32,["Zhou","Kenjitsu"],"",15,0],["Travis Kelce","TE","KC","Sun 4:25",31,["9am Bourbon","ECFFL","Frosted Tips"],"",23,0],["Kenneth Walker III","RB","KC","Sun 4:25",26,["GHFL","9am Bourbon"],"",15,4],["J.J. McCarthy","QB","NYG","Mon 8:15",25,["🇮🇷🇵🇸"],"",8,0],["Jared Goff","QB","DET","Mon 8:15",22,["Dont Lose","🎱","Kenjitsu"],"",23,0],["Christian McCaffrey","RB","SF","Sun 4:25",21,["Sigma Chi","Working Men"],"",15,1],["Sean Tucker","RB","TB","Sun 1:00",19,["🇮🇷🇵🇸","9am Bourbon"],"",15,3],["Trey McBride","TE","ARI","Sun 1:00",19,["Dont Lose","Kenjitsu"],"",15,0],["Gunnar Helm","TE","TEN","Sun 4:05",18,["GHFL"],"",8,1],["Hunter Henry","TE","NE","Sun 1:00",17,["Zhou"],"",8,0],["Cam Skattebo","RB","NYG","Mon 8:15",16,["Zhou","Kenjitsu"],"",15,1],["Bryce Young","QB","CAR","Sun 1:00",15,["ECFFL"],"",8,0],["Trevor Lawrence","QB","JAX","Sun 8:20",15,["GHFL","Working Men"],"",15,3],["Harold Fannin Jr.","TE","CLE","Sun 1:00",14,["🇮🇷🇵🇸"],"",8,1],["Mark Andrews","TE","BAL","Sun 1:00",13,["🇮🇷🇵🇸"],"",8,0],["Brenton Strange","TE","JAX","Sun 8:20",13,["Sigma Chi"],"",8,0]];
+const NEED = [["Jahmyr Gibbs", "RB", "DET", "Mon 8:15", 100, ["🇮🇷🇵🇸", "🎱", "9am Bourbon"], "", 23, 0], ["Malik Nabers", "WR", "NYG", "Mon 8:15", 32, ["Dont Lose", "Family league", "GHFL"], "", 23, 0], ["Sam LaPorta", "TE", "DET", "Mon 8:15", 30, ["Dont Lose", "9am Bourbon"], "", 15, 1], ["Amon-Ra St. Brown", "WR", "DET", "Mon 8:15", 8, ["Zhou"], "", 8, 0]];
+const AGAINST = [["Jared Goff", "QB", "DET", "Mon 8:15", 100, ["🎱", "9am Bourbon", "Dont Lose", "Kenjitsu"], "", 31, 0], ["Isaiah Likely", "TE", "NYG", "Mon 8:15", 70, ["Dont Lose", "9am Bourbon", "Family league"], "", 23, 2], ["J.J. McCarthy", "QB", "NYG", "Mon 8:15", 61, ["🇮🇷🇵🇸"], "", 8, 0], ["Cam Skattebo", "RB", "NYG", "Mon 8:15", 17, ["Zhou", "Kenjitsu"], "", 15, 1]];
 const NLG = 13;
 const ndRow = (x,i,ag) => `<div class='nd${ag ? ' ag' : ''}'><span class='rk'>${i+1}</span><span class='nm'>${esc(x[0])} <span class='rkc'>${esc(x[1])} ${esc(x[2])}</span>${x[6] ? " <span class='chip'>Questionable</span>" : ''}</span><span class='wh'>${esc(x[3])}</span><div class='br'><i style='width:${x[4]}%'></i></div><div class='lg'><b>${x[7]}% of your leagues</b> (${x[5].length} of ${NLG}): ${esc(x[5].join(' · '))}${x[8] ? (ag ? ` · you also start him in ${x[8]}` : ` · also against you in ${x[8]}`) : ''}</div></div>`;
 try{ $('#ndl').innerHTML = NEED.map((x,i) => ndRow(x,i,0)).join(''); $('#agl').innerHTML = AGAINST.map((x,i) => ndRow(x,i,1)).join(''); }catch(err){ $('#ndl').innerHTML = `<div class='empty'>Could not draw the lists (${esc(err.message)}).</div>`; }
 function view(v){
-  v = ['lineups','need','live','prizes','treasurer'].includes(v) ? v : EVENTS.some(e => e.state!=='pre') ? 'live' : 'lineups';
-  $('#v-lineups').hidden = v!=='lineups'; $('#v-need').hidden = v!=='need'; $('#v-live').hidden = v!=='live'; $('#v-prizes').hidden = v!=='prizes'; $('#v-treasurer').hidden = v!=='treasurer';
+  v = ['tonight','lineups','need','live','prizes','treasurer'].includes(v) ? v : Date.now()<Date.UTC(2026,11,29,17) ? 'tonight' : EVENTS.some(e => e.state!=='pre') ? 'live' : 'lineups';
+  $('#v-tonight').hidden = v!=='tonight'; $('#v-lineups').hidden = v!=='lineups'; $('#v-need').hidden = v!=='need'; $('#v-live').hidden = v!=='live'; $('#v-prizes').hidden = v!=='prizes'; $('#v-treasurer').hidden = v!=='treasurer';
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v===v)));
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.v; view(b.dataset.v); }));

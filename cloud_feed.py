@@ -213,15 +213,38 @@ def exact(week, ld):
 
 
 
+# Tonight tab (12/28/26): players it needs that the lineup snapshot leaves out, and ECFFL's other semifinal
+EXTRA = {'8148': {'n': 'Jameson Williams', 'p': 'WR', 't': 'DET'}, '10905': {'n': 'Brian Branch', 'p': 'DB', 't': 'DET'},
+         '13377': {'n': 'Arvell Reese', 'p': 'LB', 't': 'NYG'}}
+EXTRA_PROJ = {'1389389748744753152': {'10905': 7.5, '13377': 18.1}}
+SEMI = {'66453': ('0012', '0010')}
+
+
+def semis(week):
+    out = {}
+    for lid, fids in SEMI.items():
+        try:
+            L = get(f'https://www42.myfantasyleague.com/2026/export?TYPE=liveScoring&L={lid}&W={week}&JSON=1')['liveScoring']
+            out[lid] = {f['id']: float(f.get('score') or 0) for m in L['matchup'] for f in m['franchise'] if f['id'] in fids}
+        except Exception as ex:
+            print('semis failed', lid, ex)
+    return out
+
+
 def main():
     import hashlib
     ld = json.load(open(os.path.join(HERE, 'ld.json')))   # league snapshot (lineups, scoring, projections) pushed from the Mac
     week = ld['week']
     ld['leagues'] = [lg for lg in ld['leagues'] if str(lg['id']) not in HIDE]
     ld['proj'] = {k: v for k, v in ld.get('proj', {}).items() if str(k) not in HIDE}
+    if week == 16:
+        for k, v in EXTRA.items(): ld['players'].setdefault(k, v)
+        for lid, pr in EXTRA_PROJ.items():
+            for k, v in pr.items(): ld['proj'].setdefault(lid, {}).setdefault(k, v)
     feed = {'at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'week': week, 'ld': ld,
             'events': scoreboard(week), 'stats': stats(week, ld), 'sm': sleeper_matchups(week, ld), 'inj': injuries(ld)}
     feed['ex'] = exact(week, ld)   # may add players to ld, so it runs before the hash
+    if week == 16: feed['semi'] = semis(week)
     body = {k: v for k, v in feed.items() if k != 'at'}
     h = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(',', ':')).encode()).hexdigest()[:16]
     old = None
